@@ -1,6 +1,7 @@
 import cv2
 import threading
 import time
+import os
 from flask import Flask, Response, jsonify
 from flask_cors import CORS
 import io
@@ -9,10 +10,18 @@ from PIL import Image
 import numpy as np
 
 app = Flask(__name__)
-CORS(app)  # Permite requisições do Next.js
 
-# Configurações das câmeras
-RTSP_BASE_URL = "rtsp://admin:Gestaocell1000@gestaocell.ddns-intelbras.com.br:554/cam/realmonitor"
+# Configuração CORS mais específica - adicione seus domínios da Vercel aqui
+allowed_origins = [
+    "https://log-laur.vercel.app",  # Substitua pelo seu domínio da Vercel
+    "http://localhost:3000",  # Para desenvolvimento local
+    "http://localhost:3001"   # Para desenvolvimento local alternativo
+]
+
+CORS(app, origins=allowed_origins)
+
+# Configurações das câmeras - usando variáveis de ambiente para segurança
+RTSP_BASE_URL = os.getenv("RTSP_BASE_URL", "rtsp://admin:Gestaocell1000@gestaocell.ddns-intelbras.com.br:554/cam/realmonitor")
 CHANNELS = list(range(1, 10))  # Canais de 1 a 9
 
 # Dicionário para armazenar os frames mais recentes de cada câmera
@@ -218,9 +227,10 @@ def health_check():
 
 if __name__ == '__main__':
     try:
+        port = int(os.getenv('PORT', 5000))
         print("Iniciando servidor de câmeras...")
         print(f"Canais disponíveis: {CHANNELS}")
-        print("Servidor rodando em http://localhost:5000")
+        print(f"Servidor rodando na porta {port}")
         print("\nEndpoints disponíveis:")
         print("- GET /cameras - Lista todas as câmeras")
         print("- GET /camera/<channel>/stream - Stream de vídeo")
@@ -228,7 +238,7 @@ if __name__ == '__main__':
         print("- GET /camera/<channel>/status - Status da câmera")
         print("- GET /health - Health check")
         
-        app.run(host='0.0.0.0', port=5000, debug=False, threaded=True)
+        app.run(host='0.0.0.0', port=port, debug=False, threaded=True)
     except KeyboardInterrupt:
         print("\nParando o servidor...")
         for camera in cameras.values():
