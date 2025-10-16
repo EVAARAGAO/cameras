@@ -3,6 +3,7 @@
 ## 🚀 Opções de Hospedagem Gratuita
 
 ### 1. **Railway.app** (Recomendado para este projeto)
+
 - ✅ Suporte nativo ao Python
 - ✅ Permite streaming de vídeo
 - ✅ Fácil deploy com GitHub
@@ -10,12 +11,14 @@
 - ✅ Suporte a WebSockets
 
 **Como fazer deploy:**
+
 1. Crie uma conta em https://railway.app
 2. Conecte seu repositório GitHub
 3. Railway detectará automaticamente o Python
 4. Configure as variáveis de ambiente
 
 ### 2. **Render.com**
+
 - ✅ Plano gratuito generoso
 - ✅ Suporte a Python
 - ✅ SSL automático
@@ -23,18 +26,21 @@
 - ❌ Pode ter limitações com streaming
 
 ### 3. **Fly.io**
+
 - ✅ Excelente para aplicações Python
 - ✅ Boa performance
 - ✅ Suporte a streaming
 - ❌ Configuração mais complexa
 
 ### 4. **Heroku** (Limitado)
+
 - ❌ Plano gratuito foi descontinuado
 - ❌ Apenas planos pagos
 
 ## 🎯 Preparação do Projeto para Deploy
 
 ### Passo 1: Modificar server.py para produção
+
 Crie um arquivo `app.py` otimizado para produção:
 
 ```python
@@ -45,19 +51,21 @@ from server import app, initialize_cameras
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
     host = os.environ.get('HOST', '0.0.0.0')
-    
+
     # Inicializa as câmeras
     initialize_cameras()
-    
+
     app.run(host=host, port=port, debug=False, threaded=True)
 ```
 
 ### Passo 2: Criar Procfile (para Railway/Render)
+
 ```
 web: python app.py
 ```
 
 ### Passo 3: Atualizar requirements.txt
+
 ```txt
 opencv-python-headless==4.8.1.78
 flask==3.0.0
@@ -68,6 +76,7 @@ gunicorn==21.2.0
 ```
 
 ### Passo 4: Configurar variáveis de ambiente
+
 ```bash
 PORT=5000
 HOST=0.0.0.0
@@ -79,6 +88,7 @@ RTSP_HOST=gestaocell.ddns-intelbras.com.br
 ## 🔧 Deploy no Railway (Método Recomendado)
 
 ### 1. Preparar o repositório
+
 ```bash
 git init
 git add .
@@ -89,6 +99,7 @@ git push -u origin main
 ```
 
 ### 2. Deploy automático
+
 1. Acesse https://railway.app
 2. Clique em "Start a New Project"
 3. Selecione "Deploy from GitHub repo"
@@ -96,6 +107,7 @@ git push -u origin main
 5. Railway detectará Python automaticamente
 
 ### 3. Configurar domínio
+
 1. Vá em Settings > Networking
 2. Clique em "Generate Domain"
 3. Sua aplicação estará em: `https://seuapp.railway.app`
@@ -103,6 +115,7 @@ git push -u origin main
 ## 🐳 Deploy no Render.com
 
 ### 1. Criar render.yaml
+
 ```yaml
 services:
   - type: web
@@ -116,6 +129,7 @@ services:
 ```
 
 ### 2. Deploy automático
+
 1. Acesse https://render.com
 2. Conecte com GitHub
 3. Selecione o repositório
@@ -124,6 +138,7 @@ services:
 ## ☁️ Deploy no Fly.io
 
 ### 1. Instalar Fly CLI
+
 ```bash
 # Windows (PowerShell)
 iwr https://fly.io/install.ps1 -useb | iex
@@ -133,6 +148,7 @@ fly version
 ```
 
 ### 2. Criar Dockerfile
+
 ```dockerfile
 FROM python:3.11-slim
 
@@ -159,6 +175,7 @@ CMD ["python", "app.py"]
 ```
 
 ### 3. Configurar fly.toml
+
 ```toml
 app = "camera-server-app"
 primary_region = "gru"
@@ -178,6 +195,7 @@ primary_region = "gru"
 ```
 
 ### 4. Deploy
+
 ```bash
 fly auth login
 fly launch
@@ -187,6 +205,7 @@ fly deploy
 ## 🔒 Configurações de Segurança
 
 ### Adicionar autenticação básica
+
 ```python
 from functools import wraps
 from flask import request, jsonify
@@ -197,7 +216,7 @@ def require_auth(f):
     def decorated_function(*args, **kwargs):
         auth_token = request.headers.get('Authorization')
         expected_token = os.environ.get('API_TOKEN', 'default-token')
-        
+
         if not auth_token or auth_token != f'Bearer {expected_token}':
             return jsonify({'error': 'Unauthorized'}), 401
         return f(*args, **kwargs)
@@ -211,6 +230,7 @@ def list_cameras():
 ```
 
 ### Rate Limiting
+
 ```python
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
@@ -230,38 +250,42 @@ def camera_stream(channel):
 ## 📱 Configuração do Next.js para Produção
 
 ### Atualizar URLs no Next.js
+
 ```javascript
 // next.config.js
 const nextConfig = {
   env: {
-    NEXT_PUBLIC_CAMERA_SERVER_URL: process.env.NODE_ENV === 'production' 
-      ? 'https://seuapp.railway.app'
-      : 'http://localhost:5000'
+    NEXT_PUBLIC_CAMERA_SERVER_URL:
+      process.env.NODE_ENV === "production"
+        ? "https://seuapp.railway.app"
+        : "http://localhost:5000",
   },
   async rewrites() {
     return [
       {
-        source: '/api/cameras/:path*',
-        destination: process.env.NODE_ENV === 'production'
-          ? 'https://seuapp.railway.app/:path*'
-          : 'http://localhost:5000/:path*'
-      }
+        source: "/api/cameras/:path*",
+        destination:
+          process.env.NODE_ENV === "production"
+            ? "https://seuapp.railway.app/:path*"
+            : "http://localhost:5000/:path*",
+      },
     ];
-  }
-}
+  },
+};
 ```
 
 ### Hooks atualizados
+
 ```javascript
 // hooks/useCameras.js
 const getServerUrl = () => {
-  return process.env.NEXT_PUBLIC_CAMERA_SERVER_URL || 'http://localhost:5000';
+  return process.env.NEXT_PUBLIC_CAMERA_SERVER_URL || "http://localhost:5000";
 };
 
 export function useCameras() {
   const [cameras, setCameras] = useState([]);
   const serverUrl = getServerUrl();
-  
+
   // ... resto do código
 }
 ```
@@ -269,6 +293,7 @@ export function useCameras() {
 ## 🔍 Monitoramento e Logs
 
 ### Configurar logging para produção
+
 ```python
 import logging
 import sys
@@ -282,6 +307,7 @@ if os.environ.get('ENVIRONMENT') == 'production':
 ```
 
 ### Health check endpoint
+
 ```python
 @app.route('/health')
 def health_check():
@@ -295,18 +321,21 @@ def health_check():
 ## 🚨 Limitações dos Planos Gratuitos
 
 ### Railway
+
 - 500 horas/mês
 - 1GB RAM
 - 1 CPU compartilhado
 - 1GB storage
 
 ### Render
+
 - 750 horas/mês
 - 512MB RAM
 - Hiberna após 15min
 - Builds lentos
 
 ### Fly.io
+
 - 3 VMs pequenas gratuitas
 - 160GB bandwidth/mês
 - 3GB storage
